@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arc Welding & Iron Works | MR.CHANDANA</title>
+    <link rel="icon" type="image/png" href="logo.png">
+
+    <!-- Google Fonts: Outfit + Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS v4 CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        @variant dark (.dark &);
+    </style>
+
+    <!-- AOS Animation Library -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css">
+
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --blue: #2563EB;
+            --cyan: #06B6D4;
+            --charcoal: #111827;
+            --dark-bg: #030712;
+            --off-white: #F8FAFC;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--off-white);
+            color: var(--charcoal);
+            transition: background 0.3s, color 0.3s;
+        }
+
+        .dark body {
+            background: var(--dark-bg);
+            color: var(--off-white);
+        }
+
+        h1, h2, h3, h4, .font-display {
+            font-family: 'Outfit', sans-serif;
+        }
+
+        /* ─── Loading Screen ─── */
+        #loader {
+            position: fixed; inset: 0; z-index: 9999;
+            background: #030712;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            gap: 1.5rem;
+            transition: opacity 0.6s ease;
+        }
+        #loader.hide { opacity: 0; pointer-events: none; }
+
+        .loader-arc {
+            width: 64px; height: 64px;
+            border: 3px solid #1e3a5f;
+            border-top-color: #06B6D4;
+            border-right-color: #2563EB;
+            border-radius: 50%;
+            animation: spin 0.9s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .loader-bar {
+            width: 180px; height: 3px;
+            background: #1e293b;
+            border-radius: 99px;
+            overflow: hidden;
+        }
+        .loader-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #2563EB, #06B6D4);
+            border-radius: 99px;
+            animation: fill 1.8s ease forwards;
+        }
+        @keyframes fill { from { width: 0 } to { width: 100% } }
+
+        /* ─── Spark Canvas ─── */
+        #spark-canvas {
+            position: absolute; inset: 0;
+            pointer-events: none; z-index: 2;
+        }
+
+        /* ─── Gradient Text ─── */
+        .grad-text {
+            background: linear-gradient(135deg, #2563EB 0%, #06B6D4 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* ─── Glassmorphism Card ─── */
+        .glass-card {
+            background: rgba(255,255,255,0.06);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255,255,255,0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+        .glass-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 24px 48px rgba(6, 182, 212, 0.15);
+            border-color: rgba(6, 182, 212, 0.35);
+        }
+
+        .light-card {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+        .light-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 40px rgba(37, 99, 235, 0.12);
+            border-color: #93c5fd;
+        }
+
+        /* ─── Gradient Button ─── */
+        .btn-grad {
+            background: linear-gradient(135deg, #2563EB, #06B6D4);
+            color: #fff;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            padding: 1rem 2.5rem;
+            border-radius: 12px;
+            transition: opacity 0.2s, transform 0.2s, box-shadow 0.2s;
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            text-decoration: none;
+        }
+        .btn-grad:hover {
+            opacity: 0.9; transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(6, 182, 212, 0.4);
+        }
+
+        .btn-ghost {
+            border: 2px solid rgba(255,255,255,0.4);
+            color: #fff;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            padding: 1rem 2.5rem;
+            border-radius: 12px;
+            transition: background 0.2s, transform 0.2s;
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            text-decoration: none;
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(8px);
+        }
+        .btn-ghost:hover { background: rgba(255,255,255,0.12); transform: translateY(-2px); }
+
+        .btn-wa {
+            background: linear-gradient(135deg, #16a34a, #22c55e);
+            color: #fff;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            padding: 1rem 2.5rem;
+            border-radius: 12px;
+            transition: opacity 0.2s, transform 0.2s, box-shadow 0.2s;
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            text-decoration: none;
+        }
+        .btn-wa:hover {
+            opacity: 0.9; transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(34, 197, 94, 0.4);
+        }
+
+        /* ─── Nav ─── */
+        #navbar {
+            transition: background 0.3s, border-color 0.3s, backdrop-filter 0.3s;
+        }
+        #navbar.scrolled {
+            background: rgba(3, 7, 18, 0.85) !important;
+            backdrop-filter: blur(20px);
+            border-color: rgba(37, 99, 235, 0.2) !important;
+        }
+        .dark #navbar.scrolled { background: rgba(3, 7, 18, 0.9) !important; }
+
+        /* nav link underline effect */
+        .nav-link {
+            position: relative; padding-bottom: 2px;
+            font-family: 'Outfit', sans-serif; font-weight: 600;
+        }
+        .nav-link::after {
+            content: ''; position: absolute;
+            bottom: 0; left: 0; width: 0; height: 2px;
+            background: linear-gradient(90deg, #2563EB, #06B6D4);
+            border-radius: 1px;
+            transition: width 0.25s ease;
+        }
+        .nav-link:hover::after { width: 100%; }
+
+        /* ─── Service Icon ─── */
+        .svc-icon {
+            width: 56px; height: 56px;
+            background: linear-gradient(135deg, rgba(37,99,235,0.15), rgba(6,182,212,0.1));
+            border: 1px solid rgba(6, 182, 212, 0.2);
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem;
+            margin-bottom: 1.5rem;
+            transition: box-shadow 0.3s;
+        }
+        .glass-card:hover .svc-icon {
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.4);
+        }
+        .light-card:hover .svc-icon {
+            box-shadow: 0 0 20px rgba(37, 99, 235, 0.25);
+        }
+
+        /* ─── Gallery Image ─── */
+        .gallery-img {
+            overflow: hidden; border-radius: 16px;
+            position: relative;
+        }
+        .gallery-img img {
+            width: 100%; height: 220px; object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        .gallery-img:hover img { transform: scale(1.08); }
+        .gallery-overlay {
+            position: absolute; inset: 0;
+            background: linear-gradient(to top, rgba(3,7,18,0.8) 0%, transparent 60%);
+            opacity: 0; transition: opacity 0.3s;
+            display: flex; align-items: flex-end; padding: 1rem;
+        }
+        .gallery-img:hover .gallery-overlay { opacity: 1; }
+
+        /* ─── Stats Band ─── */
+        .stat-num {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem; font-weight: 900;
+            background: linear-gradient(135deg, #2563EB, #06B6D4);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* ─── Scroll progress bar ─── */
+        #scroll-bar {
+            position: fixed; top: 0; left: 0; height: 3px; z-index: 9998;
+            background: linear-gradient(90deg, #2563EB, #06B6D4);
+            width: 0%; transition: width 0.1s linear;
+        }
+
+        /* ─── Hero gradient overlay ─── */
+        .hero-grad {
+            background: linear-gradient(120deg, rgba(3,7,18,0.92) 0%, rgba(10,20,50,0.7) 55%, rgba(6,182,212,0.06) 100%);
+        }
+
+        /* Mobile menu slide */
+        #mobile-menu {
+            max-height: 0; overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+        #mobile-menu.open { max-height: 400px; }
+
+        /* ─── Section divider ─── */
+        .section-eyebrow {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.75rem; font-weight: 700;
+            letter-spacing: 0.2em; text-transform: uppercase;
+            background: linear-gradient(90deg, #2563EB, #06B6D4);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Light mode specific */
+        html:not(.dark) .glass-card {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+        }
+        html:not(.dark) .glass-card:hover {
+            box-shadow: 0 24px 48px rgba(37, 99, 235, 0.12);
+            border-color: #93c5fd;
+        }
+        html:not(.dark) #navbar {
+            background: rgba(248,250,252,0.95);
+            border-color: #e2e8f0;
+        }
+        html:not(.dark) #navbar.scrolled {
+            background: rgba(248,250,252,0.95) !important;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 text-gray-900 dark:bg-[#030712] dark:text-slate-100">
+
+<!-- Loading Screen -->
+<div id="loader">
+    <div style="font-family:'Outfit',sans-serif; font-weight:800; font-size:1.4rem; color:#fff; letter-spacing:0.1em;">
+        ARC<span style="color:#06B6D4">WELD</span>
+    </div>
+    <div class="loader-arc"></div>
+    <div class="loader-bar"><div class="loader-bar-fill"></div></div>
+    <p style="font-family:'Inter',sans-serif; font-size:0.75rem; color:#64748b; letter-spacing:0.05em;">MR.CHANDANA · Iron Works</p>
+</div>
+
+<!-- Scroll Progress Bar -->
+<div id="scroll-bar"></div>
+
+<!-- ═══════════════════ NAVIGATION ═══════════════════ -->
+<nav id="navbar" class="fixed top-0 left-0 right-0 z-50 border-b border-slate-200 dark:border-slate-800 bg-slate-50/95 dark:bg-[#030712]/95 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-5 py-4 flex justify-between items-center">
+
+        <!-- Logo -->
+        <a href="#home" class="flex items-center gap-3 group">
+            <div class="w-9 h-9 rounded-lg flex items-center justify-center" style="background:linear-gradient(135deg,#2563EB,#06B6D4)">
+                <i class="fa-solid fa-screwdriver-wrench text-white text-base"></i>
+            </div>
+            <div>
+                <div class="font-display font-black text-lg leading-none text-slate-900 dark:text-white tracking-wide">
+                    ARC<span class="grad-text">WELD</span>
+                </div>
+                <div class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 tracking-widest uppercase">Mr. Chandana</div>
+            </div>
+        </a>
+
+        <!-- Desktop Nav Links -->
+        <div class="hidden md:flex items-center gap-8 text-sm text-slate-600 dark:text-slate-300">
+            <a href="#home" class="nav-link hover:text-blue-600 dark:hover:text-cyan-400 transition">Home</a>
+            <a href="#services" class="nav-link hover:text-blue-600 dark:hover:text-cyan-400 transition">Services</a>
+            <a href="#why-us" class="nav-link hover:text-blue-600 dark:hover:text-cyan-400 transition">Why Us</a>
+            <a href="#gallery" class="nav-link hover:text-blue-600 dark:hover:text-cyan-400 transition">Our Work</a>
+            <a href="#contact" class="nav-link hover:text-blue-600 dark:hover:text-cyan-400 transition">Contact</a>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <!-- Theme Toggle -->
+            <button id="theme-toggle" title="Toggle Theme"
+                class="w-9 h-9 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:border-blue-400 transition cursor-pointer">
+                <i id="theme-icon" class="fa-solid fa-sun text-sm"></i>
+            </button>
+
+            <!-- Call CTA -->
+            <a href="tel:+94716828553" class="hidden sm:inline-flex btn-grad text-sm py-2.5 px-5">
+                <i class="fa-solid fa-phone"></i> Call Now
+            </a>
+
+            <!-- Mobile hamburger -->
+            <button id="hamburger" class="md:hidden w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-300 cursor-pointer">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="md:hidden px-5 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-[#030712]">
+        <div class="flex flex-col py-4 gap-4 text-sm font-semibold text-slate-600 dark:text-slate-300">
+            <a href="#home" class="mobile-link hover:text-blue-600 dark:hover:text-cyan-400">Home</a>
+            <a href="#services" class="mobile-link hover:text-blue-600 dark:hover:text-cyan-400">Services</a>
+            <a href="#why-us" class="mobile-link hover:text-blue-600 dark:hover:text-cyan-400">Why Us</a>
+            <a href="#gallery" class="mobile-link hover:text-blue-600 dark:hover:text-cyan-400">Our Work</a>
+            <a href="#contact" class="mobile-link hover:text-blue-600 dark:hover:text-cyan-400">Contact</a>
+            <a href="tel:+94716828553" class="btn-grad text-sm py-2.5 px-5 mt-1 text-center">
+                <i class="fa-solid fa-phone"></i> Call: 071 682 8553
+            </a>
+        </div>
+    </div>
+</nav>
+
+<!-- ═══════════════════ HERO SECTION ═══════════════════ -->
+<section id="home" class="relative min-h-screen flex items-center justify-center overflow-hidden pt-16">
+
+    <!-- Background Image -->
+    <div class="absolute inset-0 bg-cover bg-center"
+        style="background-image:url('https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?q=80&w=1400'); filter:brightness(0.45) saturate(1.2)">
+    </div>
+
+    <!-- Gradient Overlay -->
+    <div class="hero-grad absolute inset-0"></div>
+
+    <!-- Spark Canvas -->
+    <canvas id="spark-canvas"></canvas>
+
+    <!-- Blue glow orbs (ambiance) -->
+    <div class="absolute top-1/4 right-1/4 w-96 h-96 rounded-full opacity-10 blur-3xl pointer-events-none"
+        style="background:radial-gradient(circle,#2563EB,transparent)"></div>
+    <div class="absolute bottom-1/3 left-1/3 w-64 h-64 rounded-full opacity-10 blur-3xl pointer-events-none"
+        style="background:radial-gradient(circle,#06B6D4,transparent)"></div>
+
+    <!-- Hero Content -->
+    <div class="relative z-10 max-w-7xl mx-auto px-5 w-full py-24">
+        <div class="max-w-3xl" data-aos="fade-up" data-aos-duration="800">
+
+            <div class="flex items-center gap-2 mb-5">
+                <div class="h-px w-8" style="background:linear-gradient(90deg,#2563EB,#06B6D4)"></div>
+                <span class="section-eyebrow">Professional Welding & Fabrication · Sri Lanka</span>
+            </div>
+
+            <h1 class="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-white leading-[1.05] mb-6">
+                <span class="block">උසස් තත්ත්වයේ</span>
+                <span class="block grad-text">වෙල්ඩින් සහ</span>
+                <span class="block">යකඩ වැඩ.</span>
+            </h1>
+
+            <p class="text-base md:text-lg text-slate-300 leading-relaxed max-w-xl mb-10">
+                ගේට්ටු, ග්‍රිල්, වහලවල් සහ ඕනෑම බරවැඩ කම්හල් නිෂ්පාදනයක් — <strong class="text-cyan-400">වගකීමක් සහිතව</strong>, සාධාරණ මිල ගණන් යටතේ <strong class="text-cyan-400">නිවසටම</strong> පැමිණ සකස් කර දෙනු ලැබේ.
+            </p>
+
+            <div class="flex flex-col sm:flex-row gap-4">
+                <a href="https://wa.me/94716828553" target="_blank" class="btn-wa text-base">
+                    <i class="fa-brands fa-whatsapp text-xl"></i> WhatsApp Message
+                </a>
+                <a href="#services" class="btn-ghost text-base">
+                    <i class="fa-solid fa-grid-2 text-sm"></i> Our Services
+                </a>
+            </div>
+
+            <!-- Micro trust signals -->
+            <div class="flex flex-wrap gap-x-6 gap-y-2 mt-10 text-sm text-slate-400">
+                <span class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-cyan-400 text-xs"></i> නිදහස් නිවස ළඟ ඇස්තමේන්තු</span>
+                <span class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-cyan-400 text-xs"></i> 10+ වසරක් අත්දැකීම</span>
+                <span class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-cyan-400 text-xs"></i> ශ්‍රී ලංකාව පුරා සේවය</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scroll hint -->
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-1 opacity-60">
+        <span class="text-xs text-slate-400 tracking-widest uppercase">Scroll</span>
+        <div class="w-px h-10 bg-gradient-to-b from-cyan-400 to-transparent animate-pulse"></div>
+    </div>
+</section>
+
+<!-- ═══════════════════ STATS BAND ═══════════════════ -->
+<section class="py-16 bg-white dark:bg-slate-900/60 border-y border-slate-100 dark:border-slate-800">
+    <div class="max-w-5xl mx-auto px-5 grid grid-cols-2 md:grid-cols-4 gap-8 text-center" data-aos="fade-up">
+        <div>
+            <div class="stat-num">10+</div>
+            <div class="text-sm text-slate-500 dark:text-slate-400 mt-1 font-medium">වසරක් අත්දැකීම</div>
+        </div>
+        <div>
+            <div class="stat-num">500+</div>
+            <div class="text-sm text-slate-500 dark:text-slate-400 mt-1 font-medium">සතුටු පාරිභෝගිකයින්</div>
+        </div>
+        <div>
+            <div class="stat-num">100%</div>
+            <div class="text-sm text-slate-500 dark:text-slate-400 mt-1 font-medium">වගකීම් සහිත වැඩ</div>
+        </div>
+        <div>
+            <div class="stat-num">24h</div>
+            <div class="text-sm text-slate-500 dark:text-slate-400 mt-1 font-medium">ප්‍රතිචාර කාලය</div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════ SERVICES SECTION ═══════════════════ -->
+<section id="services" class="py-24 max-w-7xl mx-auto px-5">
+    <div class="text-center mb-16" data-aos="fade-up">
+        <span class="section-eyebrow">What We Do</span>
+        <h2 class="text-3xl md:text-5xl font-black text-slate-900 dark:text-white mt-3 mb-4">
+            අපගේ <span class="grad-text">සේවාවන්</span>
+        </h2>
+        <div class="h-1 w-16 mx-auto rounded-full" style="background:linear-gradient(90deg,#2563EB,#06B6D4)"></div>
+        <p class="text-slate-500 dark:text-slate-400 mt-4 max-w-xl mx-auto text-sm">
+            ඔබේ සෑම ව්‍යාපෘතියක්ම ශ්‍රේෂ්ඨ නිමාවකින් ඉටු කිරීමට අපි ප්‍රතිශ්‍රුතිවෙමු.
+        </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-7">
+
+        <!-- Service 1 -->
+        <div class="glass-card rounded-2xl p-8" data-aos="fade-up" data-aos-delay="0">
+            <div class="svc-icon"><i class="fa-solid fa-door-open grad-text"></i></div>
+            <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-3">Gates & Grills</h3>
+            <p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed mb-4">
+                නවීන පන්නයේ අලංකාර ගේට්ටු, ජනෙල් ග්‍රිල් සහ ආරක්ෂිත වැටවල් (Wrought Iron / Box Bar) පාරිභෝගික කැමැත්ත පරිදි නිමවා දීම.
+            </p>
+            <div class="flex flex-wrap gap-2">
+                <span class="text-xs px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-300 border border-blue-100 dark:border-blue-800">Main Gates</span>
+                <span class="text-xs px-3 py-1 rounded-full bg-cyan-50 dark:bg-cyan-950/50 text-cyan-600 dark:text-cyan-300 border border-cyan-100 dark:border-cyan-800">Window Grills</span>
+                <span class="text-xs px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-300 border border-blue-100 dark:border-blue-800">Fencing</span>
+            </div>
+        </div>
+
+        <!-- Service 2 -->
+        <div class="glass-card rounded-2xl p-8" data-aos="fade-up" data-aos-delay="100">
+            <div class="svc-icon"><i class="fa-solid fa-warehouse grad-text"></i></div>
+            <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-3">Roof Structures</h3>
+            <p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed mb-4">
+                නිවාස සහ කර්මාන්තශාලා සඳහා ශක්තිමත් යකඩ වහලවල් (Iron Roof Structuring) සහ Canopies ප්‍රමිතියෙන් යුතුව සකස් කිරීම.
+            </p>
+            <div class="flex flex-wrap gap-2">
+                <span class="text-xs px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-300 border border-blue-100 dark:border-blue-800">Roof Frames</span>
+                <span class="text-xs px-3 py-1 rounded-full bg-cyan-50 dark:bg-cyan-950/50 text-cyan-600 dark:text-cyan-300 border border-cyan-100 dark:border-cyan-800">Canopies</span>
+                <span class="text-xs px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-300 border border-blue-100 dark:border-blue-800">Industrial</span>
+            </div>
+        </div>
+
+        <!-- Service 3 -->
+        <div class="glass-card rounded-2xl p-8" data-aos="fade-up" data-aos-delay="200">
+            <div class="svc-icon"><i class="fa-solid fa-hammer grad-text"></i></div>
+            <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-3">Repair & Maintenance</h3>
+            <p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed mb-4">
+                දිරාපත් වූ යකඩ කොටස් වෙනස් කිරීම, දොරවල් සවි කිරීම සහ ඕනෑම ආකාරයක Arc Welding අලුත්වැඩියා කටයුතු කඩිනමින් සිදු කිරීම.
+            </p>
+            <div class="flex flex-wrap gap-2">
+                <span class="text-xs px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-300 border border-blue-100 dark:border-blue-800">Arc Welding</span>
+                <span class="text-xs px-3 py-1 rounded-full bg-cyan-50 dark:bg-cyan-950/50 text-cyan-600 dark:text-cyan-300 border border-cyan-100 dark:border-cyan-800">Restoration</span>
+                <span class="text-xs px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-300 border border-blue-100 dark:border-blue-800">Doors</span>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- ═══════════════════ WHY US ═══════════════════ -->
+<section id="why-us" class="py-24 bg-slate-900 dark:bg-slate-950 relative overflow-hidden">
+
+    <!-- subtle background pattern -->
+    <div class="absolute inset-0 opacity-5" style="background-image:repeating-linear-gradient(45deg,#2563EB 0,#2563EB 1px,transparent 0,transparent 50%);background-size:20px 20px;"></div>
+
+    <div class="max-w-7xl mx-auto px-5">
+        <div class="text-center mb-16" data-aos="fade-up">
+            <span class="section-eyebrow">Why Choose Us</span>
+            <h2 class="text-3xl md:text-5xl font-black text-white mt-3">
+                ඇයි <span class="grad-text">Mr. Chandana</span>?
+            </h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="glass-card rounded-2xl p-6 text-center" data-aos="fade-up" data-aos-delay="0">
+                <div class="w-14 h-14 rounded-2xl mx-auto mb-4 flex items-center justify-center text-2xl" style="background:linear-gradient(135deg,rgba(37,99,235,0.2),rgba(6,182,212,0.15)); border:1px solid rgba(6,182,212,0.25)">🏆</div>
+                <h4 class="font-bold text-white mb-2">ශ්‍රේෂ්ඨ නිමාව</h4>
+                <p class="text-slate-400 text-xs leading-relaxed">High-grade iron සහ premium welding rods භාවිතා කරමින් නිෂ්පාදිත දිගුකාල ස්ථායී නිෂ්පාදන.</p>
+            </div>
+            <div class="glass-card rounded-2xl p-6 text-center" data-aos="fade-up" data-aos-delay="100">
+                <div class="w-14 h-14 rounded-2xl mx-auto mb-4 flex items-center justify-center text-2xl" style="background:linear-gradient(135deg,rgba(37,99,235,0.2),rgba(6,182,212,0.15)); border:1px solid rgba(6,182,212,0.25)">🏠</div>
+                <h4 class="font-bold text-white mb-2">නිවසට ආගමනය</h4>
+                <p class="text-slate-400 text-xs leading-relaxed">ඔබේ නිවසට හෝ ව්‍යාපාරික ස්ථානයට පැමිණ ඇස්තමේන්තු ලබා දීම සහ වැඩ සිදු කිරීම.</p>
+            </div>
+            <div class="glass-card rounded-2xl p-6 text-center" data-aos="fade-up" data-aos-delay="200">
+                <div class="w-14 h-14 rounded-2xl mx-auto mb-4 flex items-center justify-center text-2xl" style="background:linear-gradient(135deg,rgba(37,99,235,0.2),rgba(6,182,212,0.15)); border:1px solid rgba(6,182,212,0.25)">💰</div>
+                <h4 class="font-bold text-white mb-2">සාධාරණ මිල</h4>
+                <p class="text-slate-400 text-xs leading-relaxed">ගුණාත්මකභාවයට මිල ගෙවීමකින් තොරව ඔබේ ව්‍යාපෘතිය සාර්ථකව නිම කිරීමට හැකි ය.</p>
+            </div>
+            <div class="glass-card rounded-2xl p-6 text-center" data-aos="fade-up" data-aos-delay="300">
+                <div class="w-14 h-14 rounded-2xl mx-auto mb-4 flex items-center justify-center text-2xl" style="background:linear-gradient(135deg,rgba(37,99,235,0.2),rgba(6,182,212,0.15)); border:1px solid rgba(6,182,212,0.25)">⚡</div>
+                <h4 class="font-bold text-white mb-2">කඩිනම් සේවාව</h4>
+                <p class="text-slate-400 text-xs leading-relaxed">ඔබේ කාලය වටිනවා. නියමිත කාලට සහ ගිවිසගත් ගුණත්වයෙන් ඔබේ නිෂ්පාදනය නිම කිරීම.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════ GALLERY SECTION ═══════════════════ -->
+<section id="gallery" class="py-24 max-w-7xl mx-auto px-5">
+    <div class="text-center mb-16" data-aos="fade-up">
+        <span class="section-eyebrow">Portfolio</span>
+        <h2 class="text-3xl md:text-5xl font-black text-slate-900 dark:text-white mt-3 mb-4">
+            මෑතකදී <span class="grad-text">නිමකල වැඩ</span>
+        </h2>
+        <div class="h-1 w-16 mx-auto rounded-full" style="background:linear-gradient(90deg,#2563EB,#06B6D4)"></div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-5">
+        <div class="gallery-img border border-slate-200 dark:border-slate-800 shadow-sm" data-aos="fade-up" data-aos-delay="0">
+            <img src="https://images.unsplash.com/photo-1534224039826-c7a0dea0e66a?q=80&w=500" alt="Modern Main Gate">
+            <div class="gallery-overlay">
+                <span class="text-white font-bold text-sm">Modern Main Gate</span>
+            </div>
+        </div>
+        <div class="gallery-img border border-slate-200 dark:border-slate-800 shadow-sm" data-aos="fade-up" data-aos-delay="80">
+            <img src="https://images.unsplash.com/photo-1513694203232-719a280e022f?q=80&w=500" alt="Window Grills">
+            <div class="gallery-overlay">
+                <span class="text-white font-bold text-sm">Window Grills</span>
+            </div>
+        </div>
+        <div class="gallery-img border border-slate-200 dark:border-slate-800 shadow-sm" data-aos="fade-up" data-aos-delay="160">
+            <img src="https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?q=80&w=500" alt="Roof Fabrication">
+            <div class="gallery-overlay">
+                <span class="text-white font-bold text-sm">Roof Fabrication</span>
+            </div>
+        </div>
+        <div class="gallery-img border border-slate-200 dark:border-slate-800 shadow-sm" data-aos="fade-up" data-aos-delay="240">
+            <img src="https://images.unsplash.com/photo-1605810230434-7631ac76ec81?q=80&w=500" alt="Industrial Welding">
+            <div class="gallery-overlay">
+                <span class="text-white font-bold text-sm">Industrial Welding</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════ CONTACT / CTA SECTION ═══════════════════ -->
+<section id="contact" class="py-24 px-5">
+    <div class="max-w-5xl mx-auto" data-aos="fade-up">
+        <div class="rounded-3xl overflow-hidden relative" style="background:linear-gradient(135deg,#0f172a 0%,#1e3a5f 50%,#0c2340 100%)">
+
+            <!-- decorative corner glow -->
+            <div class="absolute top-0 right-0 w-96 h-96 rounded-full blur-3xl pointer-events-none"
+                style="background:radial-gradient(circle,rgba(6,182,212,0.18),transparent); transform:translate(30%,-30%)"></div>
+            <div class="absolute bottom-0 left-0 w-64 h-64 rounded-full blur-3xl pointer-events-none"
+                style="background:radial-gradient(circle,rgba(37,99,235,0.2),transparent); transform:translate(-30%,30%)"></div>
+
+            <div class="relative p-8 md:p-14 flex flex-col md:flex-row justify-between items-start md:items-center gap-10">
+                <div class="flex-1">
+                    <span class="section-eyebrow mb-3 block">Contact Us Today</span>
+                    <h2 class="text-3xl md:text-4xl font-black text-white mb-4 leading-tight">
+                        ඔබේ ව්‍යාපෘතිය<br>
+                        <span class="grad-text">අදම ආරම්භ කරමු.</span>
+                    </h2>
+                    <p class="text-slate-400 text-sm max-w-md leading-relaxed mb-6">
+                        නොමිලේ ඇස්තමේන්තු ලබා ගන්න. අපේ විශේෂඥ කණ්ඩායම ඔබේ ව්‍යාපෘතිය සාකච්ඡා කිරීමට සූදානම්.
+                    </p>
+                    <div class="space-y-3 text-sm">
+                        <div class="flex items-center gap-3 text-slate-300">
+                            <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:rgba(6,182,212,0.15); border:1px solid rgba(6,182,212,0.25)">
+                                <i class="fa-solid fa-location-dot text-cyan-400 text-xs"></i>
+                            </div>
+                            <span>Your Shop Address Here, Sri Lanka</span>
+                        </div>
+                        <div class="flex items-center gap-3 text-slate-300">
+                            <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:rgba(6,182,212,0.15); border:1px solid rgba(6,182,212,0.25)">
+                                <i class="fa-solid fa-phone text-cyan-400 text-xs"></i>
+                            </div>
+                            <span>+94 71 682 8553</span>
+                        </div>
+                        <div class="flex items-center gap-3 text-slate-300">
+                            <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:rgba(6,182,212,0.15); border:1px solid rgba(6,182,212,0.25)">
+                                <i class="fa-brands fa-whatsapp text-cyan-400 text-xs"></i>
+                            </div>
+                            <span>WhatsApp: 071 682 8553</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-4 min-w-[240px] w-full md:w-auto">
+                    <a href="tel:+94716828553" class="btn-grad text-base justify-center">
+                        <i class="fa-solid fa-phone"></i> Call: 071 682 8553
+                    </a>
+                    <a href="https://wa.me/94716828553" target="_blank" class="btn-wa text-base justify-center">
+                        <i class="fa-brands fa-whatsapp text-xl"></i> WhatsApp Chat
+                    </a>
+                    <p class="text-center text-xs text-slate-500">සොමාරු – ඉරිදා, 7am – 8pm</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════ FOOTER ═══════════════════ -->
+<footer class="bg-[#0F172A] text-slate-400 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-5 py-12">
+        <div class="flex flex-col md:flex-row justify-between items-center gap-8">
+
+            <!-- Brand -->
+            <div class="flex flex-col items-center md:items-start gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-lg flex items-center justify-center" style="background:linear-gradient(135deg,#2563EB,#06B6D4)">
+                        <i class="fa-solid fa-screwdriver-wrench text-white text-base"></i>
+                    </div>
+                    <span class="font-black text-xl text-white" style="font-family:'Outfit',sans-serif">
+                        ARC<span class="grad-text">WELD</span>
+                    </span>
+                </div>
+                <p class="text-xs text-slate-500 text-center md:text-left">Professional Iron Works · Sri Lanka</p>
+            </div>
+
+            <!-- Quick links -->
+            <div class="flex gap-6 text-sm font-medium">
+                <a href="#home" class="hover:text-cyan-400 transition">Home</a>
+                <a href="#services" class="hover:text-cyan-400 transition">Services</a>
+                <a href="#gallery" class="hover:text-cyan-400 transition">Gallery</a>
+                <a href="#contact" class="hover:text-cyan-400 transition">Contact</a>
+            </div>
+
+            <!-- Social -->
+            <div class="flex gap-4">
+                <a href="#" title="Facebook" class="w-9 h-9 rounded-lg border border-slate-700 flex items-center justify-center hover:border-blue-500 hover:text-blue-400 transition">
+                    <i class="fa-brands fa-facebook text-sm"></i>
+                </a>
+                <a href="#" title="YouTube" class="w-9 h-9 rounded-lg border border-slate-700 flex items-center justify-center hover:border-red-500 hover:text-red-400 transition">
+                    <i class="fa-brands fa-youtube text-sm"></i>
+                </a>
+                <a href="https://wa.me/94716828553" title="WhatsApp" class="w-9 h-9 rounded-lg border border-slate-700 flex items-center justify-center hover:border-green-500 hover:text-green-400 transition">
+                    <i class="fa-brands fa-whatsapp text-sm"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="border-t border-slate-800 mt-8 pt-6 flex flex-col md:flex-row justify-between items-center gap-2 text-xs text-slate-600">
+            <p>&copy; 2026 ARC WELD Iron Works | MR.CHANDANA. All Rights Reserved.</p>
+            <p>Crafted with precision. Built with pride. 🔩</p>
+        </div>
+    </div>
+</footer>
+
+<!-- AOS JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+
+<script>
+/* ─── Loader ─── */
+window.addEventListener('load', () => {
+    setTimeout(() => {
+        const loader = document.getElementById('loader');
+        loader.classList.add('hide');
+        setTimeout(() => loader.style.display = 'none', 700);
+    }, 1900);
+});
+
+/* ─── AOS Init ─── */
+AOS.init({ once: true, offset: 60, easing: 'ease-out-cubic' });
+
+/* ─── Scroll Progress Bar ─── */
+window.addEventListener('scroll', () => {
+    const scrollTop = document.documentElement.scrollTop;
+    const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+    document.getElementById('scroll-bar').style.width = (scrollTop / scrollHeight * 100) + '%';
+});
+
+/* ─── Navbar scroll class ─── */
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 60);
+});
+
+/* ─── Dark Mode Toggle ─── */
+const htmlEl = document.documentElement;
+const themeBtn = document.getElementById('theme-toggle');
+const themeIcon = document.getElementById('theme-icon');
+
+themeBtn.addEventListener('click', () => {
+    const isDark = htmlEl.classList.toggle('dark');
+    themeIcon.className = isDark ? 'fa-solid fa-sun text-sm' : 'fa-solid fa-moon text-sm';
+});
+
+/* ─── Mobile Menu ─── */
+const hamburger = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobile-menu');
+hamburger.addEventListener('click', () => {
+    mobileMenu.classList.toggle('open');
+});
+document.querySelectorAll('.mobile-link').forEach(link => {
+    link.addEventListener('click', () => mobileMenu.classList.remove('open'));
+});
+
+/* ─── Spark / Welding Arc Particle Effect ─── */
+const canvas = document.getElementById('spark-canvas');
+const ctx = canvas.getContext('2d');
+
+function resizeCanvas() {
+    canvas.width = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+const sparks = [];
+
+function createSpark() {
+    const x = Math.random() * canvas.width * 0.55 + canvas.width * 0.05;
+    const y = Math.random() * canvas.height * 0.6 + canvas.height * 0.2;
+    sparks.push({
+        x, y,
+        vx: (Math.random() - 0.5) * 3.5,
+        vy: (Math.random() - 1.5) * 3,
+        life: 1,
+        decay: Math.random() * 0.015 + 0.008,
+        size: Math.random() * 2.2 + 0.6,
+        color: Math.random() > 0.5 ? '#06B6D4' : '#2563EB',
+        trail: []
+    });
+}
+
+function animateSparks() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (Math.random() < 0.25) createSpark();
+
+    sparks.forEach((s, i) => {
+        s.trail.push({ x: s.x, y: s.y });
+        if (s.trail.length > 6) s.trail.shift();
+
+        // Draw trail
+        for (let t = 0; t < s.trail.length - 1; t++) {
+            const alpha = (t / s.trail.length) * s.life * 0.5;
+            ctx.beginPath();
+            ctx.moveTo(s.trail[t].x, s.trail[t].y);
+            ctx.lineTo(s.trail[t + 1].x, s.trail[t + 1].y);
+            ctx.strokeStyle = s.color + Math.floor(alpha * 255).toString(16).padStart(2, '0');
+            ctx.lineWidth = s.size * 0.7;
+            ctx.stroke();
+        }
+
+        // Draw spark dot
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.size * s.life, 0, Math.PI * 2);
+        ctx.fillStyle = s.color + Math.floor(s.life * 200).toString(16).padStart(2, '0');
+        ctx.shadowColor = s.color;
+        ctx.shadowBlur = 8;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        s.x += s.vx;
+        s.y += s.vy;
+        s.vy += 0.06; // gravity
+        s.vx *= 0.99;
+        s.life -= s.decay;
+
+        if (s.life <= 0) sparks.splice(i, 1);
+    });
+
+    requestAnimationFrame(animateSparks);
+}
+animateSparks();
+</script>
+
+</body>
+</html>
